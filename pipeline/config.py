@@ -155,3 +155,19 @@ def get_printer(name: str | None = None) -> dict:
 
 if __name__ == "__main__":
     raise SystemExit(check())
+
+
+def secrets_to_env(secrets) -> list[str]:
+    """Copy simple top-level secrets (e.g. from Streamlit Community Cloud's Secrets box) into
+    environment variables, so APP_PASSWORD and GEMINI_API_KEY work the same online as locally.
+    Variables that are already set win. Returns the names that were copied."""
+    copied = []
+    try:
+        items = list(secrets.items())
+    except Exception:          # no secrets file: nothing to copy
+        return copied
+    for key, value in items:
+        if isinstance(value, (str, int, float)) and not isinstance(value, bool) and key not in os.environ:
+            os.environ[key] = str(value)
+            copied.append(key)
+    return copied

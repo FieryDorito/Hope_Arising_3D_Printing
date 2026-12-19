@@ -28,7 +28,7 @@ from pipeline.agents import AgentError, get_agent  # noqa: E402
 from pipeline.bambu_lan import BambuSendError, lan_config  # noqa: E402
 from pipeline.bambu_lan import send as bambu_send  # noqa: E402
 from pipeline.cad import preview_mesh  # noqa: E402
-from pipeline.config import ROOT, printers, settings  # noqa: E402
+from pipeline.config import ROOT, printers, secrets_to_env, settings  # noqa: E402
 from pipeline.drives import DriveError, copy_to_drive, list_removable  # noqa: E402
 from pipeline.history import (DEFAULT_STATUS, STATUSES, PastJob, list_jobs, load_job,  # noqa: E402
                               save_order)
@@ -72,6 +72,12 @@ def library(version: int):
 
 
 ss = st.session_state
+
+# Online (Streamlit Community Cloud), APP_PASSWORD and the AI key are typed into the app's Secrets box.
+# load_if_toml_exists() is checked first so a computer with no secrets file shows no error.
+_load_secrets = getattr(st.secrets, "load_if_toml_exists", None)
+if _load_secrets and _load_secrets():
+    secrets_to_env(st.secrets)
 
 
 def password_gate() -> None:

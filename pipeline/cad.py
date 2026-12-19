@@ -100,7 +100,9 @@ def build_piece(part: Part, mf: ModelFile, params: dict, out_stl: Path,
                 continue
             cmd += ["-D", f"{p.name}={_scad_value(params.get(p.name, p.default))}"]
         cmd.append(str(mf.path))
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        # offscreen: OpenSCAD runs without a screen (servers, Streamlit Community Cloud).
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
         if r.returncode != 0 or not out_stl.exists():
             raise CadError(f"OpenSCAD failed for {mf.label}:\n{r.stderr[-800:]}")
         mesh = load_mesh(out_stl)
