@@ -38,3 +38,22 @@ def test_typo_gives_line_number(cfg_dir, capsys):
     assert config.check() == 1
     out = capsys.readouterr().out
     assert "settings.local.yaml" in out and "line 3" in out
+
+
+def test_online_secrets_become_env_vars(monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "x")      # so pytest puts the old value back afterwards
+    monkeypatch.delenv("APP_PASSWORD")
+    monkeypatch.setenv("GEMINI_API_KEY", "already-set")
+    copied = config.secrets_to_env({"APP_PASSWORD": "tester-code", "GEMINI_API_KEY": "from-secrets",
+                                    "bambu_lan": {"serial": "x"}, "flag": True})
+    import os
+    assert os.environ["APP_PASSWORD"] == "tester-code"
+    assert os.environ["GEMINI_API_KEY"] == "already-set"      # a real environment variable wins
+    assert copied == ["APP_PASSWORD"]
+
+
+def test_no_secrets_file_is_fine():
+    class Missing:
+        def items(self):
+            raise FileNotFoundError("no secrets.toml")
+    assert config.secrets_to_env(Missing()) == []

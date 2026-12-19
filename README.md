@@ -96,6 +96,24 @@ Visibility** → **Public**, and copy the link from the **Forwarded Address** co
 Codespace is running. Testers can make and download print files, but USB saving and Wi-Fi sending only
 work on a computer next to the printers.
 
+**Online, for outside testers (Streamlit Community Cloud, free):** the link keeps working without a
+computer left on.
+
+1. Go to share.streamlit.io and sign in with GitHub.
+2. **Create app** → this repository, branch `main`, main file `ui/app.py`.
+3. Under **Advanced settings**, pick Python **3.13** and paste into **Secrets**:
+   ```
+   APP_PASSWORD = "the-tester-passcode"
+   GEMINI_API_KEY = "your-free-Gemini-key"
+   ```
+   Leave out `GEMINI_API_KEY` and testers pick parts and sizes by hand instead of asking the AI.
+4. **Deploy.** `packages.txt` installs OpenSCAD and PrusaSlicer. OrcaSlicer isn't available there, so
+   the Ender 3 is sliced with PrusaSlicer and the Bambu P2S gives a .3mf to slice by hand.
+
+Testers can make, preview and download print files. Past prints aren't kept between restarts online,
+and USB saving and Wi-Fi sending only work on a computer next to the printers. A free app goes to
+sleep when nobody uses it for a while; the first visit after that wakes it up, which takes a minute.
+
 ## Rules that keep it reliable
 
 - The AI only **chooses a part and fills in numbers**. Every value is checked against `min`/`max` in `validate.py` before anything is built.
